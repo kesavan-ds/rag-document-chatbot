@@ -9,6 +9,7 @@ def load_document(file_path):
 
     file_path = Path(file_path)
     extension = file_path.suffix.lower()
+    text = ""
 
     # PDF
     if extension == ".pdf":
