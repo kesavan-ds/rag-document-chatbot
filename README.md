@@ -1,108 +1,87 @@
 
 # RAG Document Q&A Chatbot
 
-## Project Overview
-
-Built a Retrieval-Augmented Generation (RAG)
-chatbot that allows users to upload multiple
-documents and ask questions using natural language.
-
-The system retrieves relevant document information
-using FAISS and generates answers using Google Gemini.
+Upload documents and ask questions about them in plain language.
+The chatbot finds relevant passages with FAISS and answers using Google Gemini.
 
 ## Features
 
+- PDF, DOCX, PPTX and TXT support, including Office tables
 - Multiple document upload
-- PDF, DOCX, PPTX and TXT support
-- Sentence-aware text chunking
-- Sentence Transformers embeddings
-- FAISS vector similarity search
+- Sentence-aware chunking with overlap
 - Similarity threshold filtering
-- Gemini-powered answer generation
+- Follow-up question rewriting
 - SQLite conversation memory
-- Customizable prompts
-- Streamlit frontend
-- Multi-folder document indexing
+- Editable prompt file
+- Labelled general-knowledge answers when documents lack the information
+- Streamlit and terminal interfaces
 
-## Technologies Used
+## Tech Stack
 
 | Component | Technology |
 |---|---|
-| Programming | Python |
+| Language | Python |
 | LLM | Google Gemini |
 | Embeddings | Sentence Transformers |
-| Vector Search | FAISS |
-| Database | SQLite |
-| Frontend | Streamlit |
-| PDF Processing | PyMuPDF |
-| DOCX Processing | python-docx |
-| PPTX Processing | python-pptx |
-
-## Project Structure
-
-rag_chatbot/
-- llm/              # Gemini configuration
-- rag/              # RAG pipeline
-- memory/           # Conversation memory
-- prompts/          # Custom prompts
-- data/documents/   # Uploaded documents
-- data/processed/   # FAISS index and metadata
-- app.py            # Streamlit frontend
-- run.py            # Main application
-- test.py           # Testing
-- README.md         # Documentation
-- requirements.txt  # Dependencies
-
-## Installation
-
-### 1. Clone the repository
-
-git clone https://github.com/kesavan-ds/rag-document-chatbot.git
-
-### 2. Navigate to the project
-
-cd rag_chatbot
-
-### 3. Install dependencies
-
-pip install -r requirements.txt
-
-### 4. Configure environment variables
-
-Create a .env file.
-
-GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=your_supported_gemini_model
-EMBEDDING_MODEL=all-MiniLM-L6-v2
-
-### 5. Run the application
-
-streamlit run app.py
+| Vector search | FAISS |
+| Memory | SQLite |
+| Interface | Streamlit |
+| Document parsing | PyMuPDF, python-docx, python-pptx |
 
 ## How It Works
 
-1. User uploads documents.
-2. Text is extracted from documents.
-3. Documents are divided into smaller chunks.
-4. Sentence Transformers converts chunks into embeddings.
-5. FAISS stores the embeddings.
-6. User submits a question.
-7. The question is converted into an embedding.
-8. FAISS retrieves relevant document chunks.
-9. Similarity threshold filters irrelevant results.
-10. Gemini generates an answer using retrieved context.
-11. SQLite stores conversation history.
+Documents → Text extraction → Chunks → Embeddings → FAISS index
 
-## Testing
+Question → Embedding → Retrieve chunks → Prompt → Gemini → Answer
 
-Run:
+## Project Structure
 
-python test.py
+```text
+llm/          Gemini setup
+rag/          Loading, chunking, embeddings, search
+memory/       Chat history
+prompts/      Prompt template
+tests/        Component check scripts
+data/         Documents, index and database (not committed)
+app.py        Streamlit app
+run.py        Main pipeline and terminal chat
+```
 
-## Future Improvements
+## Setup
 
-- Better document update and deletion support
-- OCR support for scanned PDFs
-- Multiple conversation sessions
-- Improved retrieval evaluation
-- Source citations in chatbot responses
+```bash
+git clone https://github.com/kesavan-ds/rag-document-chatbot.git
+cd rag-document-chatbot
+python -m venv venv
+venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+```
+
+Create a `.env` file:
+
+```text
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=your_gemini_model
+EMBEDDING_MODEL=all-MiniLM-L6-v2
+```
+
+## Run
+
+```bash
+streamlit run app.py
+```
+
+## Check Components
+
+These scripts print output for manual checking.
+
+```bash
+python -m tests.test_retrieval
+```
+
+## Limitations
+
+- Scanned PDFs need OCR, which is not included
+- Delete `data/processed` after removing a document or changing chunking
+- All users share one document index
+- Answers do not yet show source citations
