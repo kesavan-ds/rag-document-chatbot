@@ -1,5 +1,5 @@
-
 import re
+import textwrap
 
 
 def split_sentences(text):
@@ -11,26 +11,40 @@ def split_sentences(text):
 
 def chunk_text(text, chunk_size=500, overlap=100):
 
-    sentences = split_sentences(text)
+    # Break oversized sentences so every chunk stays within chunk_size
+    pieces = []
+
+    for sentence in split_sentences(text):
+        pieces.extend(
+            textwrap.wrap(
+                sentence,
+                width=chunk_size - overlap - 1,
+                break_on_hyphens=False
+            )
+        )
 
     chunks = []
     current_chunk = ""
-    
-    for sentence in sentences:
 
-        if len(current_chunk) + len(sentence) <= chunk_size:
+    for piece in pieces:
 
-            current_chunk += " " + sentence
+        if current_chunk and len(current_chunk) + 1 + len(piece) > chunk_size:
 
-        else:
+            chunks.append(current_chunk)
 
-            if current_chunk:
-                chunks.append(current_chunk.strip())
+            tail = current_chunk[-overlap:] if overlap else ""
 
-            current_chunk = current_chunk[-overlap:] + " " + sentence
+            # Don't start the overlap in the middle of a word
+            if (len(current_chunk) > len(tail)
+                    and current_chunk[-len(tail) - 1] != " "):
+                tail = tail.partition(" ")[2]
 
-    if current_chunk.strip():
-        chunks.append(current_chunk.strip())
+            current_chunk = tail
+
+        current_chunk = f"{current_chunk} {piece}".strip()
+
+    if current_chunk:
+        chunks.append(current_chunk)
 
     return chunks
 
@@ -41,9 +55,7 @@ def process_documents(documents):
 
     for document in documents:
 
-        chunks = chunk_text(document["text"])
-
-        for chunk in chunks:
+        for chunk in chunk_text(document["text"]):
 
             all_chunks.append({
                 "text": chunk,

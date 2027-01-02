@@ -1,25 +1,39 @@
-
 import os
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
-# Load environment variables
 load_dotenv()
 
-# Get API configuration
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODEL_NAME = os.getenv("GEMINI_MODEL")
 
-# Initialize Gemini client
-client = genai.Client(api_key=API_KEY)
+if not API_KEY or not MODEL_NAME:
+    raise ValueError(
+        "Set GEMINI_API_KEY and GEMINI_MODEL in your .env file."
+    )
+
+# Timeout is in milliseconds
+client = genai.Client(
+    api_key=API_KEY,
+    http_options=types.HttpOptions(timeout=60_000)
+)
 
 
-# Generate response
 def generate_response(prompt):
 
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=prompt
-    )
+    try:
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=prompt
+        )
+
+    except Exception as e:
+        raise RuntimeError(f"Gemini request failed: {e}") from e
+
+    if not response.text:
+        raise RuntimeError(
+            "Gemini returned an empty answer. Please try again."
+        )
 
     return response.text

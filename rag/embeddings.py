@@ -10,27 +10,36 @@ MODEL_NAME = os.getenv(
     "all-MiniLM-L6-v2"
 )
 
-# Initialize embedding model
-embedding_model = SentenceTransformer(MODEL_NAME)
+embedding_model = None
+
+
+def get_embedding_model():
+
+    global embedding_model
+
+    if embedding_model is None:
+        embedding_model = SentenceTransformer(MODEL_NAME)
+
+    return embedding_model
 
 
 def create_embeddings(texts):
 
-    embeddings = embedding_model.encode(
+    model = get_embedding_model()
+
+    return model.encode(
         texts,
         convert_to_numpy=True,
         normalize_embeddings=True
     )
 
-    return embeddings
-
 
 def embed_query(query):
 
-    embedding = embedding_model.encode(
+    model = get_embedding_model()
+
+    return model.encode(
         [query],
         convert_to_numpy=True,
         normalize_embeddings=True
     )
-
-    return embedding
